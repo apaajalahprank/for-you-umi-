@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Valentine's Day My Love 💖</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JsBarcode Library for real Barcode rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <!-- Canvas Confetti for fireworks/celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        valentine: {
+                            50: '#fff0f5',
+                            100: '#ffe4e1',
+                            200: '#ffb6c1',
+                            300: '#ff69b4',
+                            400: '#ff1493',
+                            500: '#db7093',
+                            600: '#c71585',
+                            700: '#8b008b',
+                        }
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                        cursive: ['Dancing Script', 'cursive'],
+                        romantic: ['Sacramento', 'cursive'],
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-15px) rotate(3deg)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' },
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(-3%)' },
+                            '50%': { transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffe4e1 0%, #ffb6c1 50%, #ff69b4 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .receipt-paper {
+            background: #fffdfa;
+            box-shadow: 0 10px 25px -5px rgba(219, 112, 147, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+        
+        .receipt-paper::before, .receipt-paper::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background-size: 16px 10px;
+        }
+        
+        .receipt-paper::before {
+            top: -10px;
+            background-image: radial-gradient(circle at 8px -4px, transparent 8px, #fffdfa 9px);
+        }
+        
+        .receipt-paper::after {
+            bottom: -10px;
+            background-image: radial-gradient(circle at 8px 14px, transparent 8px, #fffdfa 9px);
+        }
+
+        /* Envelope CSS Styling */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+        .envelope {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+        .envelope.open {
+            transform: rotateX(180deg);
+        }
+        
+        /* Floating Canvas */
+        #heartsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .glass-card-dark {
+            background: rgba(255, 240, 245, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 182, 193, 0.6);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased relative selection:bg-pink-300 selection:text-pink-900">
+
+    <canvas id="heartsCanvas"></canvas>
+
+    <!-- ========================================== -->
+    <!-- LOCK SCREEN (PIN OVERLAY)                  -->
+    <!-- ========================================== -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-pink-200 via-rose-300 to-pink-400 transition-opacity duration-700">
+        <div class="glass-card w-full max-w-sm rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-white/60 relative overflow-hidden">
+            <!-- Decorative Hearts -->
+            <div class="absolute -top-6 -left-6 text-pink-300 opacity-40 text-6xl">💖</div>
+            <div class="absolute -bottom-6 -right-6 text-pink-300 opacity-40 text-6xl">💕</div>
+
+            <div class="w-20 h-20 bg-pink-100 text-pink-500 rounded-full mx-auto flex items-center justify-center mb-4 shadow-inner text-3xl animate-bounce-gentle">
+                🔒
+            </div>
+
+            <h2 class="text-2xl font-bold text-pink-700 font-poppins mb-1">Ruang Rahasia Cinta</h2>
+            <p class="text-xs text-pink-600 mb-6">Masukkan Kode PIN 4-Digit Untuk Membuka ✨</p>
+
+            <!-- PIN Display Dots -->
+            <div id="pinDots" class="flex justify-center items-center gap-4 mb-8">
+                <div class="dot w-4 h-4 rounded-full border-2 border-pink-400 transition-all duration-200"></div>
+                <div class="dot w-4 h-4 rounded-full border-2 border-pink-400 transition-all duration-200"></div>
+                <div class="dot w-4 h-4 rounded-full border-2 border-pink-400 transition-all duration-200"></div>
+                <div class="dot w-4 h-4 rounded-full border-2 border-pink-400 transition-all duration-200"></div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="text-red-500 text-xs font-semibold h-5 mb-2 opacity-0 transition-opacity">
+                Kode PIN Salah! Coba lagi ya ❤️
+            </div>
+
+            <!-- Keypad Matrix -->
+            <div class="grid grid-cols-3 gap-3 max-w-[240px] mx-auto">
+                <button onclick="pressNum('1')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">1</button>
+                <button onclick="pressNum('2')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">2</button>
+                <button onclick="pressNum('3')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">3</button>
+                <button onclick="pressNum('4')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">4</button>
+                <button onclick="pressNum('5')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">5</button>
+                <button onclick="pressNum('6')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">6</button>
+                <button onclick="pressNum('7')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">7</button>
+                <button onclick="pressNum('8')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">8</button>
+                <button onclick="pressNum('9')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">9</button>
+                <button onclick="clearPin()" class="keypad-btn bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-600 font-semibold text-xs py-3 rounded-2xl shadow transition flex items-center justify-center">C</button>
+                <button onclick="pressNum('0')" class="keypad-btn bg-white/80 hover:bg-pink-100 active:scale-95 text-pink-700 font-bold py-3 rounded-2xl shadow transition">0</button>
+                <button onclick="backspacePin()" class="keypad-btn bg-rose-100 hover:bg-rose-200 active:scale-95 text-rose-600 font-semibold text-xs py-3 rounded-2xl shadow transition flex items-center justify-center">⌫</button>
+            </div>
+
+            <p class="mt-6 text-[11px] text-pink-500 italic">Petunjuk: Masukkan angka unik pilihanmu (Kode: 2530)</p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT ROOM (UNLOCKED)               -->
+    <!-- ========================================== -->
+    <div id="mainRoom" class="hidden min-h-screen pb-16 pt-6 px-4 max-w-2xl mx-auto relative z-10 transition-all duration-700 opacity-0 transform translate-y-4">
+        
+        <!-- Header & Audio Floating Controller -->
+        <header class="glass-card rounded-2xl p-4 mb-6 shadow-lg flex justify-between items-center border border-white/80">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-pink-500 text-white flex items-center justify-center font-bold text-xl shadow-md animate-pulse">
+                    💖
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-pink-700 leading-tight">Happy Valentine's Day!</h1>
+                    <p class="text-xs text-pink-500 font-medium">Spesial Untuk Kesayanganku ✨</p>
+                </div>
+            </div>
+            
+            <!-- Music Synthesizer Toggle -->
+            <button id="musicBtn" onclick="toggleMusic()" class="bg-pink-100 hover:bg-pink-200 text-pink-700 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition shadow-sm border border-pink-200">
+                <span id="musicIcon">🎵</span>
+                <span id="musicText">Putar Musik</span>
+            </button>
+        </header>
+
+        <!-- Hero Card -->
+        <div class="glass-card rounded-3xl p-6 mb-8 text-center shadow-xl border border-white/80 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-28 h-28 bg-pink-300/30 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -left-8 -bottom-8 w-28 h-28 bg-rose-300/30 rounded-full blur-xl pointer-events-none"></div>
+
+            <div class="inline-block p-3 bg-pink-100 text-pink-600 rounded-2xl text-4xl mb-3 shadow-inner">
+                💞
+            </div>
+            <h2 class="font-cursive text-4xl sm:text-5xl font-bold text-pink-700 mb-2">Halo dede mbull</h2>
+            <p class="text-sm text-pink-800 leading-relaxed max-w-md mx-auto">
+                Hari ini adalah hari kasih sayang, tapi menurut aku setiap hari yang dilewati bareng sama kamu itu selalu terasa istimewa. Terima kasih sudah selalu ada ya! 💕
+            </p>
+        </div>
+
+        <!-- STATS SECTION: TIME SPENT TOGETHER -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-lg font-bold text-pink-800 flex items-center gap-2">
+                    <span>⏱️</span> Waktu Yang Kita Habiskan Bersama
+                </h3>
+                <span class="text-xs bg-pink-200 text-pink-700 font-semibold px-2.5 py-1 rounded-full">Sejak Awal 💕</span>
+            </div>
+
+            <!-- Time Stats Grid -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-3">
+                <!-- Minggu -->
+                <div class="glass-card rounded-2xl p-4 text-center shadow-md border border-white/80 transform hover:-translate-y-1 transition duration-300">
+                    <span class="text-2xl mb-1 block">📅</span>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-pink-700 block font-poppins">39</span>
+                    <span class="text-xs font-semibold text-pink-500 uppercase tracking-wider">Minggu</span>
+                    <span class="text-[10px] text-pink-400 block mt-1">(39,1072)</span>
+                </div>
+
+                <!-- Jam -->
+                <div class="glass-card rounded-2xl p-4 text-center shadow-md border border-white/80 transform hover:-translate-y-1 transition duration-300">
+                    <span class="text-2xl mb-1 block">⏳</span>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-pink-700 block font-poppins">6.570,01</span>
+                    <span class="text-xs font-semibold text-pink-500 uppercase tracking-wider">Jam</span>
+                    <span class="text-[10px] text-pink-400 block mt-1">Penuh Kenangan</span>
+                </div>
+
+                <!-- Menit -->
+                <div class="glass-card rounded-2xl p-4 text-center shadow-md border border-white/80 transform hover:-translate-y-1 transition duration-300">
+                    <span class="text-2xl mb-1 block">💬</span>
+                    <span class="text-2xl sm:text-3xl font-extrabold text-pink-700 block font-poppins">394.200</span>
+                    <span class="text-xs font-semibold text-pink-500 uppercase tracking-wider">Menit</span>
+                    <span class="text-[10px] text-pink-400 block mt-1">Obrolan Manis</span>
+                </div>
+
+                <!-- Detik Live Counter -->
+                <div class="glass-card rounded-2xl p-4 text-center shadow-md border border-pink-300 bg-pink-50/80 transform hover:-translate-y-1 transition duration-300 relative overflow-hidden">
+                    <div class="absolute top-1 right-2">
+                        <span class="w-2 h-2 rounded-full bg-green-400 inline-block animate-ping"></span>
+                    </div>
+                    <span class="text-2xl mb-1 block">💓</span>
+                    <span id="secondsDisplay" class="text-xl sm:text-2xl font-extrabold text-rose-600 block font-poppins">23.650.000</span>
+                    <span class="text-xs font-semibold text-pink-500 uppercase tracking-wider">Detik & Berjalan</span>
+                    <span class="text-[10px] text-pink-400 block mt-1">(2,365e+7)</span>
+                </div>
+            </div>
+
+            <!-- Live ticking detail card -->
+            <div class="glass-card rounded-xl p-3 text-center text-xs text-pink-700 border border-white/60 shadow-sm flex items-center justify-center gap-2">
+                <span>✨</span>
+                <span>Setiap detik berlalu, rasaku ke kamu makin bertambah!</span>
+                <span>✨</span>
+            </div>
+        </section>
+
+        <!-- BARCODE & LOVE RECEIPT SECTION -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-lg font-bold text-pink-800 flex items-center gap-2">
+                    <span>🧾</span> Struk Resmi Pembelian Cinta
+                </h3>
+                <span class="text-xs bg-rose-200 text-rose-700 font-semibold px-2.5 py-1 rounded-full">Lunas ❤️</span>
+            </div>
+
+            <div class="receipt-paper rounded-xl p-6 text-slate-700 font-mono text-xs shadow-2xl mx-auto max-w-md border-t-4 border-pink-400">
+                <!-- Header Struk -->
+                <div class="text-center mb-4 pb-3 border-b border-dashed border-slate-300">
+                    <h4 class="text-base font-bold text-slate-800 uppercase tracking-widest">OFFICIAL LOVE RECEIPT</h4>
+                    <p class="text-[10px] text-slate-500">Toko Kebahagiaan Abadi No. 2530</p>
+                    <p class="text-[10px] text-slate-400 mt-1" id="receiptDate">Tanggal: 01 agustus</p>
+                </div>
+
+                <!-- Detail Item -->
+                <div class="space-y-2 mb-4">
+                    <div class="flex justify-between">
+                        <span>1x Tawa Ceria Tanpa Batas</span>
+                        <span class="font-bold">Rp 0,- (GRATIS)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>1x Pelukan Hangat & Nyaman</span>
+                        <span class="font-bold">TAK TERNILAI</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>394.200 Menit Teman Curhat</span>
+                        <span class="font-bold">TERBAYAR</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>1x Kesetiaan Selamanya</span>
+                        <span class="font-bold">UNLIMITED</span>
+                    </div>
+                </div>
+
+                <!-- Total -->
+                <div class="pt-2 border-t border-dashed border-slate-300 mb-4 font-bold text-sm flex justify-between">
+                    <span>TOTAL PEMBAYARAN:</span>
+                    <span class="text-pink-600">HATI TULUS 💕</span>
+                </div>
+
+                <!-- BARCODE CONTAINER -->
+                <div class="text-center pt-2 border-t border-slate-200">
+                    <p class="text-[9px] text-slate-400 uppercase tracking-widest mb-1">Pindai Barcode Cinta Kami</p>
+                    <div class="bg-white p-2 rounded border border-slate-200 inline-block w-full">
+                        <svg id="barcode" class="w-full h-16 mx-auto"></svg>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1 font-sans font-medium">KODE RESI: <span class="font-bold text-pink-600">VALENTINE-2530-FOREVER</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI LOVE STUDIO & GEMINI LLM SECTION -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-lg font-bold text-pink-800 flex items-center gap-2">
+                    <span>🤖✨</span> AI Asisten Cinta (Gemini)
+                </h3>
+                <span class="text-xs bg-purple-200 text-purple-700 font-semibold px-2.5 py-1 rounded-full">AI Powered ✨</span>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 shadow-xl border border-pink-300/80 relative overflow-hidden">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-500 text-white flex items-center justify-center font-bold text-xl shadow-md">
+                        ✨
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-pink-800 text-sm">Generator Surat & Gombalan AI</h4>
+                        <p class="text-xs text-pink-500">Minta AI buatkan kalimat manis & dengarkan suaranya!</p>
+                    </div>
+                </div>
+
+                <!-- Topic Preset Buttons -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
+                    <button onclick="generateAILoveContent('puisi')" class="bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-semibold text-xs py-2 px-3 rounded-xl transition border border-pink-200 flex items-center justify-center gap-1">
+                        <span>📜</span> Puisi Romantis
+                    </button>
+                    <button onclick="generateAILoveContent('gombalan')" class="bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-semibold text-xs py-2 px-3 rounded-xl transition border border-pink-200 flex items-center justify-center gap-1">
+                        <span>💖</span> Gombalan Maut
+                    </button>
+                    <button onclick="generateAILoveContent('ramalan')" class="col-span-2 sm:col-span-1 bg-purple-100 hover:bg-purple-200 active:scale-95 text-purple-700 font-semibold text-xs py-2 px-3 rounded-xl transition border border-purple-200 flex items-center justify-center gap-1">
+                        <span>🔮</span> Ramalan Cinta
+                    </button>
+                </div>
+
+                <!-- Custom Prompt Input -->
+                <div class="flex gap-2 mb-4">
+                    <input id="aiCustomPrompt" type="text" placeholder="Atau tulis ide ucapan sendiri..." class="w-full text-xs bg-white/90 border border-pink-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pink-400 text-slate-700">
+                    <button onclick="generateAILoveContent('custom')" class="bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 active:scale-95 text-white font-bold text-xs px-4 rounded-xl shadow transition shrink-0">
+                        Kirim ✨
+                    </button>
+                </div>
+
+                <!-- AI Output Display Box -->
+                <div id="aiOutputBox" class="bg-white/80 rounded-2xl p-4 border border-pink-200 min-h-[100px] flex flex-col justify-between relative shadow-inner">
+                    <div id="aiTextContent" class="text-xs sm:text-sm text-pink-900 leading-relaxed italic font-poppins">
+                        Klik salah satu tombol di atas untuk membuat ucapan manis otomatis dengan kecerdasan buatan Gemini AI! 💕
+                    </div>
+
+                    <!-- AI Action Controls (TTS & Copy) -->
+                    <div id="aiActions" class="hidden mt-4 pt-3 border-t border-pink-100 flex items-center justify-between">
+                        <button id="ttsBtn" onclick="speakCurrentAIText()" class="bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow">
+                            <span id="ttsIcon">🔊</span>
+                            <span id="ttsText">Dengarkan Suara AI</span>
+                        </button>
+                        <button onclick="copyAIText()" class="text-xs text-pink-600 hover:text-pink-800 font-medium flex items-center gap-1">
+                            📋 Salin Teks
+                        </button>
+                    </div>
+
+                    <!-- Loading Overlay -->
+                    <div id="aiLoading" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center gap-2 text-pink-600 text-xs font-semibold">
+                        <div class="w-6 h-6 border-3 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
+                        <span>Gemini AI sedang merangkai kata manis... ✨</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI LOVE ART STUDIO (IMAGEN GENERATOR) -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-lg font-bold text-pink-800 flex items-center gap-2">
+                    <span>🎨✨</span> Studio Lukisan Cinta AI
+                </h3>
+                <span class="text-xs bg-rose-200 text-rose-700 font-semibold px-2.5 py-1 rounded-full">Imagen 4.0 🖼️</span>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 shadow-xl border border-pink-300/80 relative overflow-hidden">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-400 to-pink-500 text-white flex items-center justify-center font-bold text-xl shadow-md">
+                        🖼️
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-pink-800 text-sm">Generator Foto & Lukisan Romantis</h4>
+                        <p class="text-xs text-pink-500">Pilih tema atau ketik imajinasi momen indah kita!</p>
+                    </div>
+                </div>
+
+                <!-- Preset Prompts -->
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    <button onclick="generateAILoveImage('Pasangan imut berkencan di Paris di bawah Menara Eiffel saat sunset, gaya anime digital art yang romantis dan hangat')" class="bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-semibold text-xs py-2 px-3 rounded-xl transition border border-pink-200 flex items-center justify-center gap-1">
+                        <span>🗼</span> Kencan di Paris
+                    </button>
+                    <button onclick="generateAILoveImage('Sepasang kekasih piknik romantis di bawah pohon bunga sakura gugur, pastel aesthetic, lembut dan indah')" class="bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-semibold text-xs py-2 px-3 rounded-xl transition border border-pink-200 flex items-center justify-center gap-1">
+                        <span>🌸</span> Piknik Sakura
+                    </button>
+                    <button onclick="generateAILoveImage('Ilustrasi chibi romantis imut sepasang kekasih memegang balon hati besar, warna pink soft, cute 3d render')" class="bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-semibold text-xs py-2 px-3 rounded-xl transition border border-pink-200 flex items-center justify-center gap-1">
+                        <span>💖</span> Kartun Chibi Cute
+                    </button>
+                    <button onclick="generateAILoveImage('Kencan malam hari menonton kembang api warna warni bentuk hati di tepi pantai, bercahaya romantis')" class="bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-semibold text-xs py-2 px-3 rounded-xl transition border border-pink-200 flex items-center justify-center gap-1">
+                        <span>🎆</span> Nonton Kembang Api
+                    </button>
+                </div>
+
+                <!-- Custom Input -->
+                <div class="flex gap-2 mb-4">
+                    <input id="aiImageCustomPrompt" type="text" placeholder="Atau ketik ide foto romantis impianmu..." class="w-full text-xs bg-white/90 border border-pink-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-pink-400 text-slate-700">
+                    <button onclick="generateAILoveImage(null)" class="bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-90 active:scale-95 text-white font-bold text-xs px-4 rounded-xl shadow transition shrink-0">
+                        Buat Lukisan 🎨
+                    </button>
+                </div>
+
+                <!-- Image Display Box -->
+                <div class="bg-white/80 rounded-2xl p-4 border border-pink-200 min-h-[160px] flex flex-col items-center justify-center relative shadow-inner overflow-hidden">
+                    <div id="aiImageContainer" class="hidden w-full flex flex-col items-center">
+                        <img id="aiGeneratedImage" src="" alt="Lukisan AI Romantis" class="w-full max-h-[320px] object-cover rounded-xl shadow-md border border-pink-100 mb-2">
+                        <p class="text-[11px] text-pink-600 font-medium italic text-center">✨ Hasil lukisan khusus dari AI untuk hubungan kita!</p>
+                    </div>
+
+                    <div id="aiImagePlaceholder" class="text-xs text-pink-400 italic text-center">
+                        Pilih tema di atas untuk menghasilkan foto/lukisan romantis buatan AI ✨
+                    </div>
+
+                    <!-- Image Loading Overlay -->
+                    <div id="aiImageLoading" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center gap-2 text-pink-600 text-xs font-semibold z-10">
+                        <div class="w-7 h-7 border-3 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
+                        <span>Gemini Imagen sedang melukis gambar indah... 🎨</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI INTERACTIVE LOVE QUIZ SECTION -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-lg font-bold text-pink-800 flex items-center gap-2">
+                    <span>🎮💕</span> Kuis Cinta Interaktif AI
+                </h3>
+                <span class="text-xs bg-purple-200 text-purple-700 font-semibold px-2.5 py-1 rounded-full">JSON Schema ✨</span>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 shadow-xl border border-pink-300/80 relative overflow-hidden text-center">
+                <div id="quizStartScreen">
+                    <div class="text-3xl mb-2">💘</div>
+                    <h4 class="font-bold text-pink-800 text-sm mb-1">Seberapa Romantis Kamu & Pasangan?</h4>
+                    <p class="text-xs text-pink-600 mb-4">Gemini AI akan merancang kuis pilihan ganda unik seputar keromantisan!</p>
+                    <button onclick="startAILoveQuiz()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 active:scale-95 text-white font-bold text-xs py-3 px-6 rounded-2xl shadow-lg transition">
+                        Mulai Kuis Cinta 🚀
+                    </button>
+                </div>
+
+                <!-- Quiz Loading Overlay -->
+                <div id="quizLoading" class="hidden my-6 flex flex-col items-center justify-center gap-2 text-pink-600 text-xs font-semibold">
+                    <div class="w-6 h-6 border-3 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span>AI sedang merancang soal kuis romantis... 🧠✨</span>
+                </div>
+
+                <!-- Active Quiz Content -->
+                <div id="quizContent" class="hidden text-left">
+                    <div class="flex justify-between items-center mb-3 text-xs font-bold text-pink-700 border-b border-pink-100 pb-2">
+                        <span id="quizProgressText">Soal 1 dari 3</span>
+                        <span id="quizScoreText" class="bg-pink-100 px-2 py-0.5 rounded-full text-pink-600">Skor: 0</span>
+                    </div>
+
+                    <h5 id="quizQuestionText" class="text-xs sm:text-sm font-semibold text-slate-800 mb-3 leading-relaxed">
+                        Pertanyaan kuis akan muncul di sini...
+                    </h5>
+
+                    <div id="quizOptionsContainer" class="space-y-2 mb-4">
+                        <!-- Options injected dynamically -->
+                    </div>
+
+                    <div id="quizExplanation" class="hidden p-3 bg-pink-50 rounded-xl border border-pink-200 text-xs text-pink-800 italic mb-3">
+                        <!-- Explanation injected here -->
+                    </div>
+
+                    <button id="nextQuizBtn" onclick="nextQuizQuestion()" class="hidden w-full bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs py-2.5 rounded-xl transition shadow">
+                        Lanjut Soal Berikutnya ➡️
+                    </button>
+                </div>
+
+                <!-- Quiz Completion Result -->
+                <div id="quizResultScreen" class="hidden text-center py-4">
+                    <div class="text-4xl mb-2">🎉</div>
+                    <h4 class="font-bold text-pink-800 text-base mb-1">Kuis Selesai!</h4>
+                    <p id="quizFinalScore" class="text-sm font-extrabold text-pink-600 mb-3">Skor Kamu: 100/100</p>
+                    <p id="quizFeedback" class="text-xs text-pink-700 italic mb-4">Pasangan serasi tiada dua!</p>
+                    <button onclick="startAILoveQuiz()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold text-xs py-2.5 px-6 rounded-xl transition shadow">
+                        Main Kuis Lagi 🔄
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOVE LETTER INTERACTIVE ENVELOPE -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h3 class="text-lg font-bold text-pink-800 flex items-center gap-2">
+                    <span>💌</span> Surat Cinta Khusus
+                </h3>
+                <span class="text-xs text-pink-600 italic">Klik surat untuk buka</span>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 text-center shadow-lg border border-white/80 cursor-pointer hover:shadow-xl transition group" onclick="openLetterModal()">
+                <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-3 group-hover:scale-110 transition duration-300 shadow-inner">
+                    ✉️
+                </div>
+                <h4 class="font-bold text-pink-700 text-base mb-1">Ada Pesan Singkat Buat Kamu...</h4>
+                <p class="text-xs text-pink-500">Sentuh di sini untuk membaca isi hati aku ❤️</p>
+            </div>
+        </section>
+
+        <!-- PROPOSAL INTERACTIVE SECTION -->
+        <section class="mb-8">
+            <div class="glass-card rounded-3xl p-6 text-center shadow-xl border border-pink-300 relative overflow-hidden">
+                <div class="text-4xl mb-2 animate-bounce-gentle">🌹</div>
+                <h3 class="text-xl sm:text-2xl font-bold text-pink-800 mb-2 font-cursive">
+                    Mau jadi Valentine-ku selamanya?
+                </h3>
+                <p class="text-xs text-pink-600 mb-6">Jawabanmu akan menentukan tingkat kebahagiaanku hari ini! 😊</p>
+
+                <!-- Interactive Buttons Wrapper -->
+                <div id="buttonArea" class="flex flex-col sm:flex-row items-center justify-center gap-4 relative min-h-[100px]">
+                    <button onclick="acceptValentine()" class="w-full sm:w-auto bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold py-3 px-8 rounded-2xl shadow-lg transform active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
+                        <span>Pasti Mau Dong! 💖</span>
+                    </button>
+                    
+                    <button id="noBtn" onmouseover="moveNoBtn()" onclick="moveNoBtn()" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-3 px-6 rounded-2xl text-sm transition-all sm:absolute">
+                        Enggak Ah 😜
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center text-xs text-pink-600 font-medium py-4">
+            Dibuat dengan sepenuh hati ❤️ Special Valentine 2530
+        </footer>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL POPUP FOR LOVE LETTER                -->
+    <!-- ========================================== -->
+    <div id="letterModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-card bg-white/95 max-w-md w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-pink-200 transform scale-90 transition-all duration-300 relative text-slate-700">
+            <!-- Close Button -->
+            <button onclick="closeLetterModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-xl font-bold w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+                ✕
+            </button>
+
+            <div class="text-center mb-4">
+                <span class="text-4xl">💌</span>
+                <h3 class="font-cursive text-3xl font-bold text-pink-700 mt-2">Pesan Dari Hatiku</h3>
+            </div>
+
+            <div class="text-xs sm:text-sm leading-relaxed space-y-3 text-slate-600 max-h-[60vh] overflow-y-auto pr-1">
+                <p><strong>Hi Sayang,</strong></p>
+                <p>
+                    Gak terasa ya kita udah ngelewati <strong>39 minggu</strong> (setara dengan <strong>6.570 jam</strong> atau <strong>394.200 menit</strong>) bareng-bareng. Setiap momen sama kamu selalu punya cerita dan senyum tersendiri buat aku.
+                </p>
+                <p>
+                    Terima kasih ya sudah sabar, selalu menemani, dan mengisi hari-hariku dengan hal-hal indah. Aku bersyukur banget bisa punya kamu di hidupku.
+                </p>
+                <p>
+                    Semoga di hari Valentine ini dan hari-hari seterusnya, kita bisa terus saling menyayangi, tumbuh bareng, dan bikin lebih banyak kenangan manis lagi!
+                </p>
+                <p class="text-right font-semibold text-pink-600 pt-2">
+                    Dengan Cinta,<br>
+                    babang ganteng
+                </p>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="closeLetterModal()" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-2.5 px-6 rounded-xl text-xs transition shadow-md">
+                    Tutup Surat 💕
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================== */
+        /* APPLICATION STATE & GLOBALS               */
+        /* ========================================== */
+        /* GEMINI LLM & TTS INTEGRATION               */
+        /* ========================================== */
+        let currentGeneratedAIText = "";
+        let audioPlayer = null;
+
+        async function fetchWithRetry(url, options, retries = 3, backoff = 1000) {
+            try {
+                const res = await fetch(url, options);
+                if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+                return await res.json();
+            } catch (err) {
+                if (retries > 0) {
+                    await new Promise(r => setTimeout(r, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+                throw err;
+            }
+        }
+
+        async function generateAILoveContent(type) {
+            const outputEl = document.getElementById('aiTextContent');
+            const loadingEl = document.getElementById('aiLoading');
+            const actionsEl = document.getElementById('aiActions');
+            const customInput = document.getElementById('aiCustomPrompt');
+
+            let userQuery = "";
+            if (type === 'puisi') {
+                userQuery = "Buatkan puisi romantis singkat (4-6 baris) dan manis tentang kami yang sudah 39 minggu bersama.";
+            } else if (type === 'gombalan') {
+                userQuery = "Buatkan 3 gombalan maut yang lucu, imut, dan bikin baper dalam bahasa Indonesia.";
+            } else if (type === 'ramalan') {
+                userQuery = "Buatkan ramalan cinta hari ini yang sangat positif, lucu, dan manis untuk kita berdua.";
+            } else if (type === 'custom') {
+                const val = customInput.value.trim();
+                if (!val) {
+                    alert('Tuliskan dulu ide ucapan yang kamu inginkan ya! 💕');
+                    return;
+                }
+                userQuery = val;
+                customInput.value = "";
+            }
+
+            loadingEl.classList.remove('hidden');
+            actionsEl.classList.add('hidden');
+
+            const systemPrompt = "Kamu adalah Cupid AI yang penuh cinta, super manis, ramah, dan romantis. Balas selalu dalam bahasa Indonesia dengan bahasa yang hangat, puitis, dan penuh emoji kasih sayang.";
+
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const data = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (reply) {
+                    currentGeneratedAIText = reply;
+                    outputEl.innerText = reply;
+                    actionsEl.classList.remove('hidden');
+                } else {
+                    outputEl.innerText = "Maaf ya manis, AI sedang malu-malu. Coba tekan tombolnya sekali lagi! 💖";
+                }
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                outputEl.innerText = "Gagal menghubungkan ke AI Cinta. Pastikan koneksi internet kamu aktif ya! 💕";
+            } finally {
+                loadingEl.classList.add('hidden');
+            }
+        }
+
+        async function speakCurrentAIText() {
+            if (!currentGeneratedAIText) return;
+
+            const ttsIcon = document.getElementById('ttsIcon');
+            const ttsText = document.getElementById('ttsText');
+
+            if (audioPlayer && !audioPlayer.paused) {
+                audioPlayer.pause();
+                ttsIcon.innerText = "🔊";
+                ttsText.innerText = "Dengarkan Suara AI";
+                return;
+            }
+
+            ttsIcon.innerText = "⏳";
+            ttsText.innerText = "Menyiapkan Suara...";
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: "Katakan dengan lembut dan romantis: " + currentGeneratedAIText }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Aoede" }
+                        }
+                    }
+                }
+            };
+
+            try {
+                const data = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const part = data?.candidates?.[0]?.content?.parts?.[0];
+                const audioBase64 = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType || "";
+
+                if (audioBase64) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
+
+                    const pcmBuffer = base64ToArrayBuffer(audioBase64);
+                    const pcm16 = new Int16Array(pcmBuffer);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    if (audioPlayer) audioPlayer.pause();
+                    audioPlayer = new Audio(audioUrl);
+                    
+                    audioPlayer.onplay = () => {
+                        ttsIcon.innerText = "⏸️";
+                        ttsText.innerText = "Hentikan Suara";
+                    };
+                    audioPlayer.onended = () => {
+                        ttsIcon.innerText = "🔊";
+                        ttsText.innerText = "Dengarkan Suara AI";
+                    };
+
+                    audioPlayer.play();
+                } else {
+                    alert('Gagal menghasilkan suara audio AI. Coba lagi!');
+                    ttsIcon.innerText = "🔊";
+                    ttsText.innerText = "Dengarkan Suara AI";
+                }
+            } catch (err) {
+                console.error("TTS Error:", err);
+                alert('Terjadi kendala saat memutar suara AI.');
+                ttsIcon.innerText = "🔊";
+                ttsText.innerText = "Dengarkan Suara AI";
+            }
+        }
+
+        function copyAIText() {
+            if (!currentGeneratedAIText) return;
+            const tempInput = document.createElement("textarea");
+            tempInput.value = currentGeneratedAIText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            alert('Teks berhasil disalin! 💕');
+        }
+
+        /* ========================================== */
+        /* AI LOVE ART STUDIO (IMAGEN GENERATOR)      */
+        /* ========================================== */
+        async function generateAILoveImage(presetPrompt) {
+            const customInput = document.getElementById('aiImageCustomPrompt');
+            const placeholder = document.getElementById('aiImagePlaceholder');
+            const container = document.getElementById('aiImageContainer');
+            const imgEl = document.getElementById('aiGeneratedImage');
+            const loading = document.getElementById('aiImageLoading');
+
+            let promptToUse = presetPrompt;
+            if (!promptToUse) {
+                const val = customInput.value.trim();
+                if (!val) {
+                    alert('Pilih salah satu tema atau tuliskan ide lukisan kamu dulu ya! 💕');
+                    return;
+                }
+                promptToUse = val + ", romantic aesthetic, digital art, high quality";
+                customInput.value = "";
+            }
+
+            loading.classList.remove('hidden');
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+
+            const payload = {
+                instances: [{ prompt: promptToUse }],
+                parameters: { sampleCount: 1 }
+            };
+
+            try {
+                const data = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (data.predictions && data.predictions.length > 0 && data.predictions[0].bytesBase64Encoded) {
+                    const imageUrl = `data:image/png;base64,${data.predictions[0].bytesBase64Encoded}`;
+                    imgEl.src = imageUrl;
+                    placeholder.classList.add('hidden');
+                    container.classList.remove('hidden');
+                    
+                    confetti({
+                        particleCount: 50,
+                        spread: 60,
+                        origin: { y: 0.7 }
+                    });
+                } else {
+                    alert('Gagal membuat lukisan romantis. Coba lagi ya!');
+                }
+            } catch (err) {
+                console.error("Imagen API Error:", err);
+                alert('Gagal menghubungkan ke layanan pembuat lukisan AI.');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        /* ========================================== */
+        /* AI LOVE QUIZ (GEMINI STRUCTURED OUTPUTS)   */
+        /* ========================================== */
+        let currentQuizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        async function startAILoveQuiz() {
+            document.getElementById('quizStartScreen').classList.add('hidden');
+            document.getElementById('quizResultScreen').classList.add('hidden');
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('quizLoading').classList.remove('hidden');
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const userQuery = "Buatkan 3 pertanyaan kuis pilihan ganda romantis dan menyenangkan seputar hubungan cinta & keromantisan dalam bahasa Indonesia.";
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                question: { type: "STRING" },
+                                options: { 
+                                    type: "ARRAY", 
+                                    items: { type: "STRING" } 
+                                },
+                                answerIndex: { type: "INTEGER" },
+                                explanation: { type: "STRING" }
+                            },
+                            propertyOrdering: ["question", "options", "answerIndex", "explanation"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const data = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (jsonText) {
+                    currentQuizQuestions = JSON.parse(jsonText);
+                    currentQuizIndex = 0;
+                    quizScore = 0;
+                    renderQuizQuestion();
+                    document.getElementById('quizContent').classList.remove('hidden');
+                } else {
+                    alert('Gagal merancang kuis AI.');
+                    document.getElementById('quizStartScreen').classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error("Quiz API Error:", err);
+                alert('Terjadi kendala saat memuat kuis AI.');
+                document.getElementById('quizStartScreen').classList.remove('hidden');
+            } finally {
+                document.getElementById('quizLoading').classList.add('hidden');
+            }
+        }
+
+        function renderQuizQuestion() {
+            const q = currentQuizQuestions[currentQuizIndex];
+            document.getElementById('quizProgressText').innerText = `Soal ${currentQuizIndex + 1} dari ${currentQuizQuestions.length}`;
+            document.getElementById('quizScoreText').innerText = `Skor: ${quizScore}`;
+            document.getElementById('quizQuestionText').innerText = q.question;
+
+            const container = document.getElementById('quizOptionsContainer');
+            container.innerHTML = "";
+
+            document.getElementById('quizExplanation').classList.add('hidden');
+            document.getElementById('nextQuizBtn').classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left text-xs bg-white/90 hover:bg-pink-100 active:scale-[0.99] p-3 rounded-xl border border-pink-200 text-slate-700 font-medium transition flex items-center gap-2";
+                btn.innerHTML = `<span class="w-5 h-5 rounded-full bg-pink-200 text-pink-700 font-bold flex items-center justify-center text-[10px] shrink-0">${String.fromCharCode(65 + idx)}</span> <span>${opt}</span>`;
+                btn.onclick = () => selectQuizAnswer(idx, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectQuizAnswer(selectedIndex, btnElement) {
+            const q = currentQuizQuestions[currentQuizIndex];
+            const container = document.getElementById('quizOptionsContainer');
+            const buttons = container.querySelectorAll('button');
+
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === q.answerIndex) {
+                btnElement.classList.remove('bg-white/90', 'border-pink-200');
+                btnElement.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+                quizScore += 10;
+                document.getElementById('quizScoreText').innerText = `Skor: ${quizScore}`;
+            } else {
+                btnElement.classList.remove('bg-white/90', 'border-pink-200');
+                btnElement.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-800');
+
+                // Highlight correct
+                buttons[q.answerIndex].classList.remove('bg-white/90', 'border-pink-200');
+                buttons[q.answerIndex].classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+            }
+
+            const expEl = document.getElementById('quizExplanation');
+            expEl.innerText = `💡 ${q.explanation}`;
+            expEl.classList.remove('hidden');
+
+            document.getElementById('nextQuizBtn').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < currentQuizQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quizContent').classList.add('hidden');
+            const resultScreen = document.getElementById('quizResultScreen');
+            document.getElementById('quizFinalScore').innerText = `Skor Total: ${quizScore} / ${currentQuizQuestions.length * 10}`;
+
+            const feedbackEl = document.getElementById('quizFeedback');
+            if (quizScore === currentQuizQuestions.length * 10) {
+                feedbackEl.innerText = "Sempurna! Kamu & pasangan adalah definisi cinta sejati! 💖✨";
+            } else {
+                feedbackEl.innerText = "Luar biasa! Hubungan kalian penuh momen manis dan kehangatan! 💕";
+            }
+
+            resultScreen.classList.remove('hidden');
+            confetti({
+                particleCount: 100,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+
+            const writeString = (v, offset, string) => {
+                for (let i = 0; i < string.length; i++) {
+                    v.setUint8(offset + i, string.charCodeAt(i));
+                }
+            };
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcm16.length * 2, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcm16.length * 2, true);
+
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(44 + i * 2, pcm16[i], true);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        function pressNum(num) {
+            if (enteredPin.length < 4) {
+                enteredPin += num;
+                updatePinDots();
+                
+                if (enteredPin.length === 4) {
+                    setTimeout(verifyPin, 200);
+                }
+            }
+        }
+
+        function clearPin() {
+            enteredPin = "";
+            updatePinDots();
+            hideError();
+        }
+
+        function backspacePin() {
+            if (enteredPin.length > 0) {
+                enteredPin = enteredPin.slice(0, -1);
+                updatePinDots();
+                hideError();
+            }
+        }
+
+        function showError() {
+            const errEl = document.getElementById('errorMessage');
+            const cardEl = document.querySelector('#lockScreen > div');
+            errEl.classList.remove('opacity-0');
+            cardEl.classList.add('animate-shake');
+            
+            setTimeout(() => {
+                cardEl.classList.remove('animate-shake');
+            }, 500);
+        }
+
+        function hideError() {
+            const errEl = document.getElementById('errorMessage');
+            errEl.classList.add('opacity-0');
+        }
+
+        function verifyPin() {
+            if (enteredPin === CORRECT_PIN) {
+                // PIN Correct! Unlock main room
+                const lockScreen = document.getElementById('lockScreen');
+                const mainRoom = document.getElementById('mainRoom');
+
+                lockScreen.classList.add('opacity-0', 'pointer-events-none');
+                
+                setTimeout(() => {
+                    lockScreen.style.display = 'none';
+                    mainRoom.classList.remove('hidden');
+                    
+                    // Trigger reflow for smooth fade in
+                    setTimeout(() => {
+                        mainRoom.classList.remove('opacity-0', 'translate-y-4');
+                    }, 50);
+
+                    // Generate Barcode
+                    generateBarcode();
+                    
+                    // Celebration fireworks on entry
+                    confetti({
+                        particleCount: 80,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                }, 700);
+            } else {
+                showError();
+                setTimeout(clearPin, 600);
+            }
+        }
+
+        /* ========================================== */
+        /* BARCODE GENERATOR                          */
+        /* ========================================== */
+        function generateBarcode() {
+            try {
+                JsBarcode("#barcode", "VALENTINE-2530-FOREVER", {
+                    format: "CODE128",
+                    lineColor: "#be185d",
+                    width: 2,
+                    height: 50,
+                    displayValue: false,
+                    margin: 0
+                });
+            } catch(e) {
+                console.error("Barcode generation error:", e);
+            }
+        }
+
+        /* ========================================== */
+        /* PROPOSAL "NO" BUTTON FLEE LOGIC            */
+        /* ========================================== */
+        function moveNoBtn() {
+            const noBtn = document.getElementById('noBtn');
+            const area = document.getElementById('buttonArea');
+            
+            const areaRect = area.getBoundingClientRect();
+            
+            // Generate random positions within the visible area
+            const maxX = Math.max(50, areaRect.width - 100);
+            const maxY = 60;
+
+            const randomX = (Math.random() - 0.5) * maxX;
+            const randomY = (Math.random() - 0.5) * maxY;
+
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        function acceptValentine() {
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#ff1493', '#ff69b4', '#ffb6c1', '#ffffff']
+            });
+
+            alert('YAAAAY! 💕 Makasih ya sayang! Kamu adalah hadiah Valentine terbaik buat aku! 💖');
+        }
+
+        /* ========================================== */
+        /* MODAL HANDLERS                             */
+        /* ========================================== */
+        function openLetterModal() {
+            const modal = document.getElementById('letterModal');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            modal.children[0].classList.remove('scale-90');
+            modal.children[0].classList.add('scale-100');
+        }
+
+        function closeLetterModal() {
+            const modal = document.getElementById('letterModal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.children[0].classList.remove('scale-100');
+            modal.children[0].classList.add('scale-90');
+        }
+
+        /* ========================================== */
+        /* WEB AUDIO MUSIC SYNTHESIZER (ROMANTIC MELODY) */
+        /* ========================================== */
+        function toggleMusic() {
+            const btnText = document.getElementById('musicText');
+            const btnIcon = document.getElementById('musicIcon');
+
+            if (!isPlayingMusic) {
+                startRomanticMelody();
+                isPlayingMusic = true;
+                btnText.innerText = "Hentikan Musik";
+                btnIcon.innerText = "⏸️";
+            } else {
+                stopRomanticMelody();
+                isPlayingMusic = false;
+                btnText.innerText = "Putar Musik";
+                btnIcon.innerText = "🎵";
+            }
+        }
+
+        function startRomanticMelody() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            // Simple soft romantic arpeggio notes (frequencies in Hz)
+            const notes = [261.63, 329.63, 392.00, 523.25, 440.00, 349.23, 392.00, 329.63]; 
+            let noteIdx = 0;
+
+            musicInterval = setInterval(() => {
+                if (!isPlayingMusic) return;
+
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(notes[noteIdx], audioContext.currentTime);
+
+                gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.2);
+
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+
+                osc.start();
+                osc.stop(audioContext.currentTime + 1.2);
+
+                noteIdx = (noteIdx + 1) % notes.length;
+            }, 600);
+        }
+
+        function stopRomanticMelody() {
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+        }
+
+        /* ========================================== */
+        /* FLOATING HEARTS CANVAS ANIMATION           */
+        /* ========================================== */
+        function initHeartsCanvas() {
+            const canvas = document.getElementById('heartsCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const hearts = [];
+            const heartCount = 25;
+
+            for (let i = 0; i < heartCount; i++) {
+                hearts.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 12 + 8,
+                    speedY: Math.random() * 0.8 + 0.3,
+                    speedX: Math.sin(Math.random() * Math.PI) * 0.5,
+                    opacity: Math.random() * 0.5 + 0.3,
+                    color: `hsla(${Math.random() * 20 + 340}, 80%, 75%, `
+                });
+            }
+
+            function drawHeart(x, y, size, color, opacity) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.fillStyle = color + opacity + ')';
+                const topCurveHeight = size * 0.3;
+                ctx.moveTo(x, y + topCurveHeight);
+                // top left curve
+                ctx.bezierCurveTo(
+                    x, y, 
+                    x - size / 2, y, 
+                    x - size / 2, y + topCurveHeight
+                );
+                // bottom left curve
+                ctx.bezierCurveTo(
+                    x - size / 2, y + (size + topCurveHeight) / 2, 
+                    x, y + size, 
+                    x, y + size
+                );
+                // bottom right curve
+                ctx.bezierCurveTo(
+                    x, y + size, 
+                    x + size / 2, y + (size + topCurveHeight) / 2, 
+                    x + size / 2, y + topCurveHeight
+                );
+                // top right curve
+                ctx.bezierCurveTo(
+                    x + size / 2, y, 
+                    x, y, 
+                    x, y + topCurveHeight
+                );
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                hearts.forEach(h => {
+                    h.y -= h.speedY;
+                    h.x += Math.sin(h.y * 0.02) * 0.5;
+
+                    if (h.y < -20) {
+                        h.y = canvas.height + 20;
+                        h.x = Math.random() * canvas.width;
+                    }
+
+                    drawHeart(h.x, h.y, h.size, h.color, h.opacity);
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
